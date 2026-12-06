@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101510">
-  <meta name="description" content="Новогоднее послание от группы АТ-25 Норильского техникума промышленных технологий и сервиса.">
+  <meta name="description" content="Новогоднее 3D-поздравление и фотографии группы АТ-25 Норильского техникума промышленных технологий и сервиса.">
   <title>С Новым годом от АТ-25!</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,18 +25,34 @@
   <main id="home">
     <section class="hero" id="intro">
       <div class="hero-copy">
-        <p class="eyebrow"><span></span> Кибер Новый год · 2026</p>
+        <p class="eyebrow"><span></span> Кибер Новый год · 2027</p>
         <h1>Праздник,<br>собранный <em>с душой</em></h1>
-        <p class="hero-text">Привет! Мы — группа АТ-25. Перед тем как открыть нашу новогоднюю видеокарточку, пройди короткий тест на праздничное настроение.</p>
-        <button class="primary-button" id="start-button" type="button">Начать приключение <span aria-hidden="true">↗</span></button>
-        <div class="hero-caption"><span class="caption-line"></span> Сделано с теплом и точностью 3D-принтера</div>
+        <p class="hero-text">Мы — группа АТ-25. Отсканируй QR-код, чтобы открыть поздравление на своём телефоне, или запусти викторину прямо на этом экране.</p>
+        <button class="primary-button" id="start-button" type="button">Начать на этом экране <span aria-hidden="true">↗</span></button>
+        <div class="hero-caption"><span class="caption-line"></span> Четыре вопроса — и новогодняя 3D-открытка</div>
       </div>
       <div class="hero-visual">
-        <div class="photo-frame"><img src="assets/group.jpg" alt="Группа АТ-25 вместе в аудитории"></div>
-        <div class="photo-label"><span class="label-sparkle">✳</span><span>КОМАНДА<br><b>АТ-25</b></span></div>
-        <div class="orbit orbit-one" aria-hidden="true"></div><div class="orbit orbit-two" aria-hidden="true"></div>
+        <div class="qr-orbit orbit-one" aria-hidden="true"></div><div class="qr-orbit orbit-two" aria-hidden="true"></div>
         <span class="snowflake snowflake-one" aria-hidden="true">✳</span><span class="snowflake snowflake-two" aria-hidden="true">✳</span>
+        <div class="qr-panel">
+          <div class="qr-topline"><span class="live-dot"></span> НОВОГОДНИЙ МАРШРУТ</div>
+          <div class="qr-code"><img src="assets/quiz-qr.png" alt="QR-код: открыть новогодний квиз на телефоне"></div>
+          <p class="qr-instruction">НАВЕДИ КАМЕРУ<br><b>И ОТКРОЙ ПОЗДРАВЛЕНИЕ</b></p>
+          <div class="qr-url">davidvasilev.github.io/at25-new-year</div>
+        </div>
+        <div class="qr-sticker"><img src="assets/group.jpg" alt="Группа АТ-25"><span>С ТЕПЛОМ<br><b>АТ-25</b></span></div>
         <div class="tech-tag"><span class="tag-icon">▦</span><span>СЛОЙ ЗА СЛОЕМ<br><b>К СЧАСТЬЮ</b></span></div>
+      </div>
+    </section>
+
+    <section class="memory-strip" aria-label="Фотографии группы АТ-25">
+      <div class="memory-heading"><p class="eyebrow"><span></span> Немного тепла из нашей мастерской</p><span>АТ-25 · 2026</span></div>
+      <div class="memory-grid">
+        <figure class="memory-photo memory-photo-wide"><img src="assets/moment-group.jpg" alt="Группа АТ-25 после занятия"><figcaption>Собираемся в одну команду</figcaption></figure>
+        <figure class="memory-photo"><img src="assets/moment-classroom.jpg" alt="АТ-25 на занятии в аудитории"><figcaption>Будни тоже бывают праздничными</figcaption></figure>
+        <figure class="memory-photo"><img src="assets/moment-selfie.jpg" alt="Друзья из группы АТ-25"><figcaption>Наши люди, наши идеи</figcaption></figure>
+        <figure class="memory-photo"><img src="assets/moment-friends.jpg" alt="Одногруппники вместе"><figcaption>Команда на одной волне</figcaption></figure>
+        <figure class="memory-photo memory-photo-tall"><img src="assets/moment-portrait.jpg" alt="Весёлый портрет одногруппника"><figcaption>Немного праздничного настроения</figcaption></figure>
       </div>
     </section>
 
@@ -52,14 +68,8 @@
 
     <section class="final-section" id="finale" hidden>
       <div class="final-card">
-        <div class="final-copy"><p class="eyebrow"><span></span> Передача успешно завершена</p><h2>Тёплое<br><em>послание</em></h2><p>Устройся поудобнее и смотри наше поздравление. А после него тебя ждёт ещё один маленький сюрприз от группы АТ-25.</p><p class="signature">С теплом, ваша группа <b>АТ-25</b></p><button class="secondary-button" id="skip-video-button" type="button">Перейти к праздничному финалу ✳</button></div>
-        <div class="video-wrap" id="video-wrap">
-          <video id="greeting-video" controls playsinline preload="metadata" poster="assets/group.jpg">
-            <source src="assets/greeting.mp4" type="video/mp4">
-            Ваш браузер не поддерживает воспроизведение видео.
-          </video>
-          <div class="video-placeholder" id="video-placeholder"><div class="play-orb" aria-hidden="true">▶</div><b>Видеопоздравление скоро появится</b><span>Добавьте файл <code>assets/greeting.mp4</code>, когда он будет готов.</span></div>
-        </div>
+        <div class="final-copy"><p class="eyebrow"><span></span> Праздничная 3D-печать началась</p><h2>Собираем<br><em>чудо</em></h2><p>Смотри, как новогоднее поздравление появляется слой за слоем. Нажми кнопку в сцене, чтобы запустить анимацию и звук.</p><p class="signature">Специальный выпуск от группы <b>АТ-25</b></p><button class="secondary-button" id="skip-video-button" type="button">Сразу к финальному поздравлению ✳</button></div>
+        <div class="greeting-frame"><iframe id="greeting-animation" src="assets/greeting.html" title="Новогодняя 3D-анимация: АТ-25 поздравляет с Новым годом" allow="autoplay"></iframe></div>
       </div>
     </section>
     <section class="celebration" id="celebration" hidden aria-live="polite">

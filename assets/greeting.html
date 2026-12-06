@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>АТ-25 поздравляет с Новым годом!</title>
+<style>
+:root{--bg:#07040c}
+html,body{height:100%;margin:0;background:var(--bg);font-family:system-ui,sans-serif;color:#fff}
+body{display:flex;align-items:center;justify-content:center;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}
+#w{position:relative;width:min(100vw,177.78vh);aspect-ratio:16/9;overflow:hidden}
+#w canvas{display:block}
+#t{position:absolute;left:0;right:0;bottom:7%;text-align:center;font-weight:800;font-size:3.8vw;opacity:0;letter-spacing:.02em;background:linear-gradient(#fff6c8,#f0b429 55%,#d4271b);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .3vw .6vw rgba(0,0,0,.7));pointer-events:none}
+#f{position:absolute;inset:0;background:#000;opacity:1;pointer-events:none}
+#b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:rgba(0,0,0,.5);cursor:pointer}
+#b button{font-size:20px;padding:14px 28px;border:0;border-radius:30px;background:#e8b84a;color:#2a1200;font-weight:700;cursor:pointer}
+#b small{opacity:.8}
+</style></head><body>
+<div id="w"><div id="t">АТ-25 поздравляет с Новым годом!</div><div id="f"></div>
+<div id="b"><button>▶ Запустить 3D-открытку</button><small>Новогоднее поздравление печатается слой за слоем</small></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const T=THREE,wrap=document.getElementById('w'),TT=document.getElementById('t'),FD=document.getElementById('f'),B=document.getElementById('b');
+const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.15;R.outputEncoding=T.sRGBEncoding;
+wrap.insertBefore(R.domElement,wrap.firstChild);
+const S=new T.Scene();S.background=new T.Color(0x140a1e);S.fog=new T.FogExp2(0x140a1e,.03);
+const cam=new T.PerspectiveCamera(38,16/9,.05,100);
+function rs(){R.setSize(wrap.clientWidth,wrap.clientHeight);cam.aspect=wrap.clientWidth/wrap.clientHeight;cam.updateProjectionMatrix()}
+addEventListener('resize',rs);rs();
+const cl=t=>Math.max(0,Math.min(1,t)),ez=t=>t*t*(3-2*t),lerp=(a,b,t)=>a+(b-a)*t;
+// environment (soft boxes + coloured lights) for glossy reflections
+const ec=document.createElement('canvas');ec.width=512;ec.height=256;const e=ec.getContext('2d');
+let gr=e.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#2a1a44');gr.addColorStop(1,'#55301c');e.fillStyle=gr;e.fillRect(0,0,512,256);
+for(let i=0;i<30;i++){const cx=Math.random()*512,cy=30+Math.random()*130,col=['255,225,150','255,90,80','120,220,255','255,255,255'][i%4],rg=e.createRadialGradient(cx,cy,0,cx,cy,26);rg.addColorStop(0,`rgba(${col},1)`);rg.addColorStop(1,`rgba(${col},0)`);e.fillStyle=rg;e.fillRect(cx-26,cy-26,52,52)}
+const et=new T.CanvasTexture(ec);et.mapping=T.EquirectangularReflectionMapping;S.environment=new T.PMREMGenerator(R).fromEquirectangular(et).texture;
+// glow texture
+const gc=document.createElement('canvas');gc.width=gc.height=64;const g2=gc.getContext('2d'),rg=g2.createRadialGradient(32,32,0,32,32,32);rg.addColorStop(0,'rgba(255,255,255,1)');rg.addColorStop(.3,'rgba(255,255,255,.4)');rg.addColorStop(1,'rgba(255,255,255,0)');g2.fillStyle=rg;g2.fillRect(0,0,64,64);
+const glowT=new T.CanvasTexture(gc);
+const glow=(col,s)=>{const sp=new T.Sprite(new T.SpriteMaterial({map:glowT,color:col,blending:T.AdditiveBlending,depthWrite:false,transparent:true}));sp.scale.set(s,s,1);return sp};
+// digits mask
+const cell=.03,cw=340,ch=110,mc=document.createElement('canvas');mc.width=cw;mc.height=ch;const m=mc.getContext('2d');
+m.fillStyle='#fff';m.font='900 112px "Arial Black",Impact,sans-serif';m.textAlign='center';m.fillText('2027',cw/2,96);
+const px=m.getImageData(0,0,cw,ch).data;let minX=1e9,maxX=-1,minY=1e9,maxY=-1;
+for(let y=0;y<ch;y++)for(let x=0;x<cw;x++)if(px[(y*cw+x)*4+3]>128){minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y)}
+const dw=(maxX-minX+1)/4,rows=maxY-minY+1,grid=[[],[],[],[]];
+for(let d=0;d<4;d++)for(let r=0;r<rows;r++)grid[d][r]=[];
+for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++)if(px[(y*cw+x)*4+3]>128)grid[Math.min(3,Math.floor((x-minX)/dw))][maxY-y].push(x);
+const order=[];for(let d=0;d<4;d++)for(let r=0;r<rows;r++){const a=grid[d][r].slice();if(r%2)a.reverse();a.forEach(x=>{for(let z=0;z<3;z++)order.push([x,r,z,d])})}
+const N=order.length,cx0=(minX+maxX)/2,halfW=(maxX-minX)*cell/2,pos=new Float32Array(N*3);
+const mat=new T.MeshStandardMaterial({metalness:.7,roughness:.26,envMapIntensity:1.4});
+const mesh=new T.InstancedMesh(new T.BoxGeometry(cell*1.02,cell*1.02,cell*1.02),mat,N);mesh.frustumCulled=false;
+const M4=new T.Matrix4(),C=new T.Color(),gold=new T.Color(0xffc83d),red=new T.Color(0xd9281c);
+order.forEach(([x,r,z,d],i)=>{const X=(x-cx0)*cell,Y=r*cell+cell/2,Z=(z-1)*cell;pos[i*3]=X;pos[i*3+1]=Y;pos[i*3+2]=Z;
+ M4.makeScale(1,1,1).setPosition(X,Y,Z);mesh.setMatrixAt(i,M4);
+ C.copy(d%2?red:gold).multiplyScalar((r%2?1:.86)).lerp(new T.Color(1,1,1),r/rows*.08);mesh.setColorAt(i,C)});
+mesh.count=0;S.add(mesh);
+// table, bed, wall
+const wood=new T.MeshStandardMaterial({color:0x6b4026,roughness:.55,metalness:.05});
+const tb=new T.Mesh(new T.BoxGeometry(halfW*2+8,.4,7),wood);tb.position.y=-.35;S.add(tb);
+const dark=new T.MeshStandardMaterial({color:0x2b303c,metalness:.6,roughness:.45}),steel=new T.MeshStandardMaterial({color:0xaab2c4,metalness:1,roughness:.3});
+const bed=new T.Mesh(new T.BoxGeometry(halfW*2+1.8,.15,2.6),dark);bed.position.y=-.075;S.add(bed);
+const bedTop=new T.Mesh(new T.BoxGeometry(halfW*2+1.6,.01,2.4),new T.MeshStandardMaterial({color:0x111418,roughness:.8}));bedTop.position.y=.005;S.add(bedTop);
+const wall=new T.Mesh(new T.PlaneGeometry(60,24),new T.MeshStandardMaterial({color:0x2b1a3a,roughness:.95}));wall.position.set(0,6,-4.5);S.add(wall);
+const pH=6.2;[-1,1].forEach(s=>{const p=new T.Mesh(new T.BoxGeometry(.35,pH,.5),dark);p.position.set(s*(halfW+1.1),pH/2,0);S.add(p)});
+const topBar=new T.Mesh(new T.BoxGeometry(halfW*2+2.6,.3,.5),dark);topBar.position.y=pH;S.add(topBar);
+const gantry=new T.Mesh(new T.BoxGeometry(halfW*2+2,.16,.22),steel);S.add(gantry);
+const head=new T.Group(),hb=new T.Mesh(new T.BoxGeometry(.5,.42,.46),new T.MeshStandardMaterial({color:0x1d212b,metalness:.5,roughness:.4}));
+const acc=new T.Mesh(new T.BoxGeometry(.5,.05,.47),new T.MeshStandardMaterial({color:0x2f7bff,emissive:0x1040a0}));acc.position.y=.2;
+const noz=new T.Mesh(new T.ConeGeometry(.09,.3,24),new T.MeshStandardMaterial({color:0xd9a441,metalness:1,roughness:.25}));noz.rotation.x=Math.PI;noz.position.y=-.36;
+head.add(hb,acc,noz);S.add(head);const hot=glow(0xff9a30,.35);S.add(hot);
+// decor: trees, ornaments, garland, snow
+const green=new T.MeshStandardMaterial({color:0x1f6b3a,roughness:.8});
+function tree(x,z,h){const g=new T.Group();for(let i=0;i<4;i++){const c=new T.Mesh(new T.ConeGeometry(1.1-i*.22,1.1,20),green);c.position.y=.6+i*.7;g.add(c)}
+ for(let i=0;i<9;i++){const a=i*2.4,r=.9-(i%4)*.2,o=new T.Mesh(new T.SphereGeometry(.07,12,12),new T.MeshStandardMaterial({color:i%2?0xd62828:0xe8b84a,metalness:1,roughness:.15}));o.position.set(Math.cos(a)*r*.7,.4+(i%4)*.7,Math.sin(a)*r*.7+.3);g.add(o)}
+ g.position.set(x,h,z);S.add(g)}
+tree(-halfW-2.6,-1.4,0);tree(halfW+2.6,-1.4,0);tree(halfW+3.4,1,0);
+[[-halfW-1.8,1.6,0xd62828],[halfW+1.8,1.7,0xe8b84a],[-halfW-1.2,2.2,0xe8b84a]].forEach(([x,z,c])=>{const o=new T.Mesh(new T.SphereGeometry(.22,24,24),new T.MeshStandardMaterial({color:c,metalness:1,roughness:.12}));o.position.set(x,.22,z-1.5);S.add(o)});
+const bulbs=[],cols=[0xffd34d,0xff4a4a,0x6ee7ff,0x9dff7a];
+for(let i=0;i<26;i++){const u=i/25,X=lerp(-9,9,u),Y=6.6-Math.sin(u*Math.PI*4)*.0+((i%2)?-.5:0)-Math.sin(u*Math.PI)*0;
+ const b=new T.Mesh(new T.SphereGeometry(.09,12,12),new T.MeshStandardMaterial({color:0x222222,emissive:cols[i%4],emissiveIntensity:1}));b.position.set(X,Y,-4.3);S.add(b);const gl=glow(cols[i%4],.9);gl.position.copy(b.position);S.add(gl);bulbs.push([b,gl,i])}
+const gl3=[0,1,2].map(i=>{const l=new T.PointLight(cols[i],1.2,14);l.position.set((i-1)*7,5.5,-2.5);S.add(l);return l});
+S.add(new T.AmbientLight(0x6a5a90,.35));const key=new T.DirectionalLight(0xffe0b0,1.6);key.position.set(4,8,6);S.add(key);
+const rim=new T.PointLight(0xff9040,2.2,12);S.add(rim);
+const SN=1100,sg=new T.BufferGeometry(),sp=new Float32Array(SN*3);for(let i=0;i<SN;i++){sp[i*3]=(Math.random()-.5)*20;sp[i*3+1]=Math.random()*9;sp[i*3+2]=(Math.random()-.5)*10}
+sg.setAttribute('position',new T.BufferAttribute(sp,3));
+S.add(new T.Points(sg,new T.PointsMaterial({map:glowT,size:.07,color:0xffffff,transparent:true,depthWrite:false,opacity:.9})));
+// music + motor sound
+function music(){try{const A=new (window.AudioContext||window.webkitAudioContext)(),n=[[659,.5],[659,.5],[659,1],[659,.5],[659,.5],[659,1],[659,.5],[784,.5],[523,.75],[587,.25],[659,2],[698,.5],[698,.5],[698,.75],[698,.25],[698,.5],[659,.5],[659,.5],[659,.25],[659,.25],[659,.5],[587,.5],[587,.5],[659,.5],[587,1],[784,1]];
+ let t=A.currentTime+.1,end=t+20,i=0;while(t<end){const[f,l]=n[i++%n.length],o=A.createOscillator(),g=A.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+l*.68);o.connect(g).connect(A.destination);o.start(t);o.stop(t+l*.7+.05);
+ const o2=A.createOscillator(),g3=A.createGain();o2.frequency.value=f*2;g3.gain.setValueAtTime(.045,t);g3.gain.exponentialRampToValueAtTime(.001,t+.4);o2.connect(g3).connect(A.destination);o2.start(t);o2.stop(t+.5);t+=l*.54}
+ const mo=A.createOscillator(),mg=A.createGain(),lf=A.createOscillator(),lg=A.createGain();mo.type='sawtooth';mo.frequency.value=95;lf.frequency.value=14;lg.gain.value=.01;lf.connect(lg).connect(mg.gain);mg.gain.value=.012;mo.connect(mg).connect(A.destination);mo.start(A.currentTime+.1);mo.stop(A.currentTime+15.1);lf.start();lf.stop(A.currentTime+15.1)}catch(e){}}
+// animation
+const PT=15,TOTAL=20;let start=0,playing=false,last=0;
+const tgt=new T.Vector3(),np=new T.Vector3(),act=new T.Vector3(),cp=new T.Vector3();np.set(pos[0],cell,0);tgt.copy(np);
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000||0);last=now;
+ let t=0;if(playing){t=(now-start)/1000;if(t>TOTAL+.8){playing=false;B.style.display='flex';B.querySelector('button').textContent='↻ Повторить';B.querySelector('small').textContent='С Новым годом! АТ-25';t=TOTAL;window.parent.postMessage({type:'at25-greeting-finished'},'*')}}
+ const n=Math.floor(cl(t/PT)*N);mesh.count=n;const i=Math.max(n-1,0);
+ const rise=t>PT?ez(cl((t-PT)/2))*1.6:0;
+ act.set(pos[i*3],pos[i*3+1]+cell*.5+.3+rise,pos[i*3+2]);
+ np.lerp(act,1-Math.exp(-dt*5));
+ head.position.set(np.x,np.y+.15,np.z);gantry.position.set(0,np.y+.48,0);hot.position.set(np.x,np.y-.2,np.z);hot.visible=t<PT;hot.material.opacity=.9+.1*Math.sin(t*8);
+ rim.position.set(np.x,np.y+.6,np.z+.8);
+ const e2=ez(cl((t-12)/7));tgt.lerp(np,1-Math.exp(-dt*(t<PT?1.6:4)));
+ const tx=lerp(tgt.x,0,e2),ty=lerp(tgt.y-.25,1.55,e2),tz=lerp(tgt.z,0,e2);
+ const d=t<3?lerp(.85,1.05,t/3):t<PT?lerp(1.05,3.2,ez((t-3)/(PT-3))):lerp(3.2,13.5,ez((t-PT)/5)),u=ez(t/TOTAL),az=lerp(-.55,.12,u),el=lerp(.1,.28,u);
+ cam.position.set(tx+Math.sin(az)*Math.cos(el)*d,ty+Math.sin(el)*d+.0,tz+Math.cos(az)*Math.cos(el)*d);cam.lookAt(tx,ty,tz);
+ const fp=sg.attributes.position;for(let k=0;k<SN;k++){fp.array[k*3+1]-=dt*(.3+(k%7)*.07);fp.array[k*3]+=Math.sin(t+k)*dt*.15;if(fp.array[k*3+1]<0){fp.array[k*3+1]=9;fp.array[k*3]=(Math.random()-.5)*20}}fp.needsUpdate=true;
+ bulbs.forEach(([b,g,k])=>{const v=.75+.25*Math.sin(t*1.1+k*.8);b.material.emissiveIntensity=v*1.6;g.material.opacity=v})
+ gl3.forEach((l,k)=>l.intensity=1+.2*Math.sin(t*1.1+k*2));
+ TT.style.opacity=cl((t-16.5)/1.5);FD.style.opacity=1-cl(t/.8)*cl((TOTAL+.8-t)/.8);
+ R.render(S,cam)}
+B.onclick=()=>{B.style.display='none';start=performance.now();playing=true;np.set(pos[0],cell,0);tgt.copy(np);music()};
+requestAnimationFrame(frame);
+</script></body></html>

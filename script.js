@@ -14,8 +14,7 @@ const questionText = document.querySelector('#question-text');
 const counter = document.querySelector('#question-counter');
 const fill = document.querySelector('#progress-fill');
 const hint = document.querySelector('#quiz-hint');
-const video = document.querySelector('#greeting-video');
-const placeholder = document.querySelector('#video-placeholder');
+const greetingFrame = document.querySelector('#greeting-animation');
 let questionIndex = 0;
 
 function showQuestion() {
@@ -42,19 +41,15 @@ let finaleTimer;
 function showCelebration() {
   finale.hidden = true;
   celebration.hidden = false;
+  greetingFrame.src = 'about:blank';
   celebration.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 function showFinale() {
   quiz.hidden = true;
   finale.hidden = false;
+  greetingFrame.src = 'assets/greeting.html';
   finale.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  const source = video.querySelector('source').getAttribute('src');
-  if (source !== 'assets/greeting.mp4') {
-    video.play().catch(() => {});
-  } else {
-    placeholder.hidden = false;
-  }
 }
 
 document.querySelector('#start-button').addEventListener('click', () => {
@@ -81,17 +76,19 @@ function replay() {
   celebration.hidden = true;
   finale.hidden = true;
   intro.hidden = false;
-  video.pause();
-  video.currentTime = 0;
+  greetingFrame.src = 'about:blank';
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 document.querySelector('#replay-button').addEventListener('click', replay);
 document.querySelector('#skip-video-button').addEventListener('click', () => {
-  video.pause();
+  greetingFrame.src = 'about:blank';
   finaleTimer = setTimeout(showCelebration, 2000);
 });
 
-video.addEventListener('loadedmetadata', () => { placeholder.hidden = true; });
-video.addEventListener('error', () => { placeholder.hidden = false; });
-video.addEventListener('ended', () => { finaleTimer = setTimeout(showCelebration, 2000); });
+window.addEventListener('message', event => {
+  if (event.origin !== window.location.origin || event.source !== greetingFrame.contentWindow) return;
+  if (event.data?.type === 'at25-greeting-finished') {
+    finaleTimer = setTimeout(showCelebration, 2000);
+  }
+});
